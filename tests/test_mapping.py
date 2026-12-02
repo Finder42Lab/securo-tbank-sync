@@ -114,3 +114,43 @@ def test_builds_cash_transactions_holding_and_trade():
         "price": "100",
         "fee": "1",
     }
+
+
+def test_does_not_import_currency_position_as_holding():
+    account_id = "2000000001"
+    data = build(
+        [{"id": account_id, "name": "Брокерский"}],
+        {
+            account_id: {
+                "money": [{"currency": "rub", "units": "1000", "nano": 0}],
+            }
+        },
+        {
+            account_id: {
+                "positions": [
+                    {
+                        "instrumentUid": "RUB000UTSTOM",
+                        "figi": "RUB000UTSTOM",
+                        "instrumentType": "currency",
+                        "quantity": {"units": "1000", "nano": 0},
+                        "currentPrice": {
+                            "currency": "rub",
+                            "units": "1",
+                            "nano": 0,
+                        },
+                    }
+                ]
+            }
+        },
+        {account_id: []},
+        {
+            "RUB000UTSTOM": {
+                "instrumentType": "currency",
+                "ticker": "RUB",
+            }
+        },
+    )
+
+    assert len(data["accounts"]) == 1
+    assert data["accounts"][0]["balance"] == "1000"
+    assert data["holdings"] == []

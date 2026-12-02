@@ -77,8 +77,17 @@ def build(
             uid = str(position.get("instrumentUid") or position.get("figi") or "")
             if not uid:
                 continue
+            instrument = instruments.get(uid, {})
+            # GetPortfolio also exposes currencies (for example RUB000UTSTOM).
+            # They are already represented by the cash account built from
+            # GetPositions.money and must not be imported as holdings too.
+            instrument_type = str(
+                instrument.get("instrumentType") or position.get("instrumentType") or ""
+            ).lower()
+            if instrument_type == "currency":
+                continue
             holdings.append(
-                _holding(account_id, position, instruments.get(uid, {}), trade_map.get(uid, []))
+                _holding(account_id, position, instrument, trade_map.get(uid, []))
             )
 
     return {"contract": CONTRACT, "accounts": accounts, "holdings": holdings}
