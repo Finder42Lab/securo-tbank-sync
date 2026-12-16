@@ -10,6 +10,12 @@
 - покупки и продажи из `GetOperationsByCursor` как `holdings[].trades`;
 - названия, тикеры и ISIN через `InstrumentsService/GetInstrumentBy`.
 
+Каждый брокерский счёт / ИИС представлен отдельным кошельком с названием из
+Т-Банка. Все бумаги счёта относятся к одному кошельку независимо от валюты.
+Для группировки позиций передаются `account_external_id=tbank:<account-id>` и
+`account_name`. Денежные счета по валютам импортируются отдельно, как прежде.
+Счёт без бумаг не создаёт кошелёк: Securo формирует кошельки по позициям.
+
 ## Используемые API-методы
 
 Все методы вызываются через `POST` относительно
@@ -40,6 +46,7 @@ fallback.
 
 ```text
 cash account: tbank:<account-id>:<currency>
+wallet key:   tbank:<account-id> (holdings[].account_external_id)
 transaction:  tbank:<account-id>:operation:<operation-id>
 holding:      tbank:<account-id>:<instrument-uid>
 trade:        tbank:<account-id>:trade:<operation-id>:<execution-num>

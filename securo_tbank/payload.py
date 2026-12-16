@@ -87,7 +87,7 @@ def build(
             if instrument_type == "currency":
                 continue
             holdings.append(
-                _holding(account_id, position, instrument, trade_map.get(uid, []))
+                _holding(account_id, label, position, instrument, trade_map.get(uid, []))
             )
 
     return {"contract": CONTRACT, "accounts": accounts, "holdings": holdings}
@@ -134,6 +134,7 @@ def _transaction(account_id: str, operation: dict[str, Any], currency: str) -> d
 
 def _holding(
     account_id: str,
+    account_name: str,
     position: dict[str, Any],
     instrument: dict[str, Any],
     operations: list[dict[str, Any]],
@@ -156,6 +157,9 @@ def _holding(
     name = str(instrument.get("name") or ticker or f"T-Bank instrument {uid}")
     record: dict[str, Any] = {
         "external_id": f"tbank:{account_id}:{uid}",
+        # Wallet identity follows the brokerage account, not its cash currencies.
+        "account_external_id": f"tbank:{account_id}",
+        "account_name": account_name[:255],
         "name": name[:255],
         "type": asset_type(instrument, position),
         "currency": currency,
